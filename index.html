@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台日雙端動態風控儀表板</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { margin: 0; background: #020617; }
+    * { box-sizing: border-box; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel" data-presets="react">
+    const { useState, useEffect } = React;
+
+const iconProps = (cls) => ({ xmlns:"http://www.w3.org/2000/svg", width:24, height:24, viewBox:"0 0 24 24", fill:"none", stroke:"currentColor", strokeWidth:2, strokeLinecap:"round", strokeLinejoin:"round", className:cls||"" });
+const Landmark     = ({className:c})=><svg {...iconProps(c)}><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg>;
+const ShieldAlert  = ({className:c})=><svg {...iconProps(c)}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>;
+const Droplets     = ({className:c})=><svg {...iconProps(c)}><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.09 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></svg>;
+const CalendarRange= ({className:c})=><svg {...iconProps(c)}><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/></svg>;
+const TrendingUp   = ({className:c})=><svg {...iconProps(c)}><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>;
+const CheckCircle2 = ({className:c})=><svg {...iconProps(c)}><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>;
+const AlertTriangle= ({className:c})=><svg {...iconProps(c)}><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>;
+const PiggyBank    = ({className:c})=><svg {...iconProps(c)}><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2z"/><path d="M2 9v1a2 2 0 0 0 2 2h1"/><path d="M16 11h.01"/></svg>;
+const Wallet       = ({className:c})=><svg {...iconProps(c)}><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg>;
+const Plus         = ({className:c})=><svg {...iconProps(c)}><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>;
+const Waves        = ({className:c})=><svg {...iconProps(c)}><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></svg>;
+const Trash2       = ({className:c})=><svg {...iconProps(c)}><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>;
+const BarChart3    = ({className:c})=><svg {...iconProps(c)}><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>;
+
+const mono = { fontFamily: "'IBM Plex Mono', monospace" };
+const sans = { fontFamily: "'Noto Sans TC', 'Helvetica Neue', sans-serif" };
+
+function useFonts() {
+  useEffect(() => {
+    const id = "riskdash-fonts";
+    if (document.getElementById(id)) return;
+    const el = document.createElement("style");
+    el.id = id;
+    el.textContent = "@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap');";
+    document.head.appendChild(el);
+  }, []);
+}
+
+const fmt = (n, frac = 0) =>
+  (Number(n) || 0).toLocaleString(undefined, { maximumFractionDigits: frac, minimumFractionDigits: frac });
+
+// ── Storage abstraction (window.storage → localStorage fallback) ──
+const isClaudeEnv = () => typeof window !== "undefined" && !!window.storage;
+
+const stGet = async (key) => {
+  try {
+    if (isClaudeEnv()) {
+      const r = await window.storage.get(key);
+      return r ? JSON.parse(r.value) : null;
+    }
+    const v = localStorage.getItem(key);
+    return v ? JSON.parse(v) : null;
+  } catch { return null; }
+};
+
+const stSet = async (key, val) => {
+  try {
+    if (isClaudeEnv()) {
+      await window.storage.set(key, JSON.stringify(val));
+    } else {
+      localStorage.setItem(key, JSON.stringify(val));
+    }
+  } catch (e) { console.warn("storage write error", e); }
+};
+
+const ALL_KEYS = ["riskdash_debt","riskdash_credit","riskdash_reservoir","riskdash_expenses","riskdash_bills","riskdash_signal","riskdash_gapyear"];
+
+const exportAllData = async () => {
+  const out = {};
+  for (const k of ALL_KEYS) { const v = await stGet(k); if (v !== null) out[k] = v; }
+  const blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `riskdash-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+};
+
+const importAllData = (file, onDone) => {
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      for (const [k, v] of Object.entries(data)) { await stSet(k, v); }
+      onDone();
+    } catch { alert("匯入失敗，請確認 JSON 格式正確"); }
+  };
+  reader.readAsText(file);
+};
+
+const MONTHS = ["10月", "11月", "12月", "1月", "2月", "3月"];
+const SOURCE_OPTIONS = ["", "薪水現鈔", "質押借款", "賣股變現", "綜合混搭"];
+
+const SOURCE_COLOR = {
+  "薪水現鈔": "text-emerald-400",
+  "質押借款": "text-amber-400",
+  "賣股變現": "text-sky-400",
+  "綜合混搭": "text-violet-400",
+  "": "text-slate-500",
+};
+
+function Panel({ icon, title, eyebrow, children }) {
+  return (
+    <div className="bg-slate-900 border border-slate-700 rounded-2xl p-5 sm:p-7">
+      <div className="flex items-center gap-3 mb-6">
+        <div className="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0">
+          {icon}
+        </div>
+        <div>
+          <div className="text-[10px] tracking-[3px] text-slate-500 font-medium" style={sans}>{eyebrow}</div>
+          <div className="text-lg sm:text-xl font-bold text-slate-100" style={sans}>{title}</div>
+        </div>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function Field({ label, suffix, value, onChange, type = "number", step }) {
+  return (
+    <div>
+      <div className="text-[10px] tracking-[2px] text-slate-500 mb-1.5" style={sans}>{label}</div>
+      <div className="flex items-center bg-slate-800 border border-slate-600 rounded-lg overflow-hidden focus-within:ring-2 focus-within:ring-sky-500/50">
+        <input
+          type={type}
+          step={step}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="w-full bg-transparent px-3 py-2.5 text-slate-100 outline-none"
+          style={mono}
+        />
+        {suffix && <span className="px-3 text-xs text-slate-500 shrink-0" style={sans}>{suffix}</span>}
+      </div>
+    </div>
+  );
+}
+
+function Stat({ label, value, accent = "text-slate-100", size = "text-2xl" }) {
+  return (
+    <div>
+      <div className="text-[10px] tracking-[2px] text-slate-500 mb-1" style={sans}>{label}</div>
+      <div className={`${size} font-bold ${accent}`} style={mono}>{value}</div>
+    </div>
+  );
+}
+
+function App() {
+  useFonts();
+  const [debt, setDebt] = useState({ principal: 0, rate: 0, paidInterest: 0, interestHistory: [], interestLastAction: null, collateral: 0, loanRatio: 0, warnRatio: 140, callRatio: 120, contractExpiry: "", hypotheticalPrincipal: 0, loanStartDate: "" });
+  const [addSave, setAddSave] = useState("");
+
+  const [credit, setCredit] = useState({ approvedLimit: 0 });
+
+  const [res, setRes] = useState({
+    jpyStock: 0,
+    rigidItems: [
+      { id: 1, label: "剛性學費支出", amount: 0 },
+      { id: 2, label: "高瀨川宿舍支出", amount: 0 },
+    ],
+    travelFund: 0,
+    travelHistory: [],
+    travelLastAction: null,
+  });
+  const [newRigidItem, setNewRigidItem] = useState({ label: "", amount: "" });
+  const [travelAdjust, setTravelAdjust] = useState("");
+
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const currentMonthKey = todayStr.slice(0, 7);
+  const [expenses, setExpenses] = useState([]);
+  const [newExpense, setNewExpense] = useState({ date: todayStr, amount: "", note: "" });
+
+  const [bills, setBills] = useState(
+    MONTHS.map((m) => ({ month: m, amount: 0, source: "", note: "" }))
+  );
+  const [bulkAmount, setBulkAmount] = useState("");
+  const [signal, setSignal] = useState({ price0050: "", quarterHigh: "", ma60: "", maintRateInput: "" });
+  const [gapYear, setGapYear] = useState({ startMonth: "2026-10", endMonth: "2027-03", totalBudgetTWD: 0, jpyCostTWD: 0 });
+
+  const [loaded, setLoaded] = useState(false);
+  const [isClaudeUI] = useState(() => isClaudeEnv());
+  const importRef = { current: null };
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const d = await stGet("riskdash_debt");
+        if (d) setDebt((prev) => ({ ...prev, ...d, paidInterest: d.paidInterest ?? d.savedExtra ?? 0, interestHistory: d.interestHistory ?? d.savedHistory ?? [], interestLastAction: d.interestLastAction ?? null }));
+
+        const c = await stGet("riskdash_credit");
+        if (c) setCredit({ approvedLimit: c.approvedLimit ?? c.available ?? 1500000 });
+
+        const r = await stGet("riskdash_reservoir");
+        if (r) {
+          if (!r.rigidItems) {
+            r.rigidItems = [
+              { id: 1, label: "剛性學費支出", amount: Number(r.tuition) || 0 },
+              { id: 2, label: "高瀨川宿舍支出", amount: Number(r.dorm) || 0 },
+            ];
+          }
+          setRes((prev) => ({ ...prev, ...r }));
+        }
+
+        const ex = await stGet("riskdash_expenses"); if (ex) setExpenses(ex);
+
+        const b = await stGet("riskdash_bills");
+        if (b) {
+          const isAligned = b.length === MONTHS.length && b.every((row, i) => row.month === MONTHS[i]);
+          if (isAligned) { setBills(b.map((row) => ({ amount: 102000, ...row }))); }
+          else {
+            const reset = MONTHS.map((m) => ({ month: m, amount: 102000, source: "", note: "" }));
+            setBills(reset); await stSet("riskdash_bills", reset);
+          }
+        }
+
+        const sg = await stGet("riskdash_signal"); if (sg) setSignal(sg);
+        const gy = await stGet("riskdash_gapyear"); if (gy) setGapYear((prev) => ({ ...prev, ...gy }));
+      } catch (e) {
+        console.warn("Storage load error:", e);
+      } finally {
+        setLoaded(true);
+      }
+    })();
+  }, []);
+
+  const save = (key, val) => stSet(key, val);
+
+  const updateDebt = (patch) => { const next = { ...debt, ...patch }; setDebt(next); save("riskdash_debt", next); };
+  const updateCredit = (patch) => { const next = { ...credit, ...patch }; setCredit(next); save("riskdash_credit", next); };
+  const updateRes = (patch) => { const next = { ...res, ...patch }; setRes(next); save("riskdash_reservoir", next); };
+  const rigidItems = res.rigidItems || [];
+  const addRigidItem = () => {
+    const amt = Number(newRigidItem.amount) || 0;
+    if (!amt) return;
+    const item = { id: Date.now(), label: newRigidItem.label.trim() || "未命名項目", amount: amt };
+    updateRes({ rigidItems: [...rigidItems, item] });
+    setNewRigidItem({ label: "", amount: "" });
+  };
+  const updateRigidItem = (id, patch) => {
+    updateRes({ rigidItems: rigidItems.map((it) => (it.id === id ? { ...it, ...patch } : it)) });
+  };
+  const deleteRigidItem = (id) => {
+    updateRes({ rigidItems: rigidItems.filter((it) => it.id !== id) });
+  };
+
+  const travelHistory = res.travelHistory || [];
+  const addMonthSurplusToTravel = (surplus) => {
+    if (travelHistory.includes(currentMonthKey) || surplus <= 0) return;
+    updateRes({
+      travelFund: (Number(res.travelFund) || 0) + surplus,
+      travelHistory: [...travelHistory, currentMonthKey],
+      travelLastAction: { amount: surplus, monthKey: currentMonthKey },
+    });
+  };
+  const adjustTravelFund = (amount) => {
+    updateRes({
+      travelFund: (Number(res.travelFund) || 0) + amount,
+      travelLastAction: { amount, monthKey: null },
+    });
+  };
+  const undoTravelFund = () => {
+    const last = res.travelLastAction;
+    if (!last) return;
+    updateRes({
+      travelFund: (Number(res.travelFund) || 0) - last.amount,
+      travelHistory: last.monthKey ? travelHistory.filter((m) => m !== last.monthKey) : travelHistory,
+      travelLastAction: null,
+    });
+  };
+
+  const addExpense = () => {
+    const amt = Number(newExpense.amount) || 0;
+    if (!amt) return;
+    const entry = { id: Date.now(), date: newExpense.date || todayStr, amount: amt, note: newExpense.note.trim() };
+    const next = [...expenses, entry].sort((a, b) => a.date.localeCompare(b.date));
+    setExpenses(next); save("riskdash_expenses", next);
+    setNewExpense({ date: todayStr, amount: "", note: "" });
+  };
+  const deleteExpense = (id) => {
+    const next = expenses.filter((e) => e.id !== id);
+    setExpenses(next); save("riskdash_expenses", next);
+  };
+  const updateBill = (idx, patch) => {
+    const next = bills.map((b, i) => (i === idx ? { ...b, ...patch } : b));
+    setBills(next); save("riskdash_bills", next);
+  };
+  const applyBulkAmount = () => {
+    const amt = Number(bulkAmount) || 0;
+    if (!amt) return;
+    const next = bills.map((b) => ({ ...b, amount: amt }));
+    setBills(next); save("riskdash_bills", next);
+    setBulkAmount("");
+  };
+
+  if (!loaded) return null;
+
+  // ── Block 1 calculations ──
+  const principal = Number(debt.principal) || 0;
+  const rate = Number(debt.rate) || 0;
+  const monthlyInterest = (principal * (rate / 100)) / 12;
+  const dailyInterest = (principal * (rate / 100)) / 365;
+  const totalPaidInterest = Number(debt.paidInterest) || 0;
+  const hypotheticalPrincipal = Number(debt.hypotheticalPrincipal) || 0;
+  const loanStartDate = debt.loanStartDate || todayStr;
+  const daysSinceStart = Math.max(0, Math.floor((new Date(todayStr) - new Date(loanStartDate)) / 86400000));
+  const hypotheticalInterest = (hypotheticalPrincipal * (rate / 100) / 365) * daysSinceStart;
+  const interestSaved = hypotheticalInterest - totalPaidInterest;
+
+  const approvedLimit = Number(credit.approvedLimit) || 0;
+  const remainingLine = approvedLimit - principal;
+  const usedPct = approvedLimit > 0 ? Math.min(100, (principal / approvedLimit) * 100) : 0;
+
+  const collateral = Number(debt.collateral) || 0;
+  const loanRatio = Number(debt.loanRatio) || 0;
+  const warnRatio = Number(debt.warnRatio) || 0;
+  const callRatio = Number(debt.callRatio) || 0;
+  const maintRatio = principal > 0 ? (collateral / principal) * 100 : 0;
+  const maintTier = maintRatio < callRatio ? "danger" : maintRatio < warnRatio ? "caution" : "safe";
+  const maintColor = { danger: "text-rose-500", caution: "text-amber-400", safe: "text-emerald-400" }[maintTier];
+  const maintScaleMax = Math.max(300, warnRatio + 60, Math.ceil(maintRatio / 10) * 10 + 20);
+  const pctOnScale = (v) => Math.min(100, (v / maintScaleMax) * 100);
+  const loanableAmount = collateral * (loanRatio / 100);
+  const remainingBorrowable = loanableAmount - principal;
+
+  // ── Block 2 calculations ──
+  const jpyStock = Number(res.jpyStock) || 0;
+  const lockedTotal = rigidItems.reduce((s, it) => s + (Number(it.amount) || 0), 0);
+  const availableLiving = Math.max(0, jpyStock - lockedTotal);
+  const safePace = availableLiving / 6;
+  const monthExpenses = expenses.filter((e) => e.date.slice(0, 7) === currentMonthKey);
+  const monthSpend = monthExpenses.reduce((s, e) => s + e.amount, 0);
+  const isSafe = monthSpend <= safePace;
+  const remainingThisMonth = safePace - monthSpend;
+  const monthSurplus = Math.max(0, safePace - monthSpend);
+  const travelSettledThisMonth = travelHistory.includes(currentMonthKey);
+  const travelFund = Number(res.travelFund) || 0;
+  const lockedPct = jpyStock > 0 ? Math.min(100, (lockedTotal / jpyStock) * 100) : 0;
+  const liquidPct = Math.max(0, 100 - lockedPct);
+  const drainPct = availableLiving > 0 ? Math.min(100, (monthSpend / availableLiving) * 100) : 0;
+
+  // ── Block 3 stats ──
+  const countOf = (s) => bills.filter((b) => b.source === s).length;
+  const pledgeCount = countOf("質押借款");
+  const sellCount = countOf("賣股變現");
+  const mixCount = countOf("綜合混搭");
+  const salaryCount = countOf("薪水現鈔");
+  const billsTotal = bills.reduce((s, b) => s + (Number(b.amount) || 0), 0);
+
+  // ── Block 4 calculations ──
+  const updateSignal = (patch) => { const next = { ...signal, ...patch }; setSignal(next); save("riskdash_signal", next); };
+  const updateGapYear = (patch) => { const next = { ...gapYear, ...patch }; setGapYear(next); save("riskdash_gapyear", next); };
+
+  // Gap Year progress
+  const gyStart = gapYear.startMonth + "-01";
+  const gyEnd   = gapYear.endMonth   + "-01";
+  const gyStartDate = new Date(gyStart);
+  const gyEndDate   = new Date(gyEnd);
+  const gyTotalMonths = Math.max(1,
+    (gyEndDate.getFullYear() - gyStartDate.getFullYear()) * 12 +
+    (gyEndDate.getMonth() - gyStartDate.getMonth()) + 1
+  );
+  const today = new Date(todayStr);
+  const gyElapsedMonths = Math.max(0, Math.min(gyTotalMonths,
+    (today.getFullYear() - gyStartDate.getFullYear()) * 12 +
+    (today.getMonth() - gyStartDate.getMonth()) + 1
+  ));
+  const gyProgressPct = Math.min(100, (gyElapsedMonths / gyTotalMonths) * 100);
+  const gyRemainingMonths = Math.max(0, gyTotalMonths - gyElapsedMonths);
+
+  // TWD overview
+  const twdTotalBudget = bills.reduce((s, b) => s + (Number(b.amount) || 0), 0);
+  const twdCommitted   = bills.filter(b => b.source !== "").reduce((s, b) => s + (Number(b.amount) || 0), 0);
+  const twdRemaining   = twdTotalBudget - twdCommitted;
+  const twdMonthsLeft  = bills.filter(b => b.source === "").length;
+  const twdBurnRate    = gyElapsedMonths > 0 ? twdCommitted / gyElapsedMonths : 0;
+
+  // 總預算分配
+  const totalBudgetTWD = Number(gapYear.totalBudgetTWD) || 0;
+  const jpyCostTWD     = Number(gapYear.jpyCostTWD) || 0;
+  const totalProjected = jpyCostTWD + twdTotalBudget + totalPaidInterest;
+  const budgetRemaining = totalBudgetTWD - totalProjected;
+
+  // JPY overview
+  const jpyTotalBudget = availableLiving;
+  const jpyTotalSpent  = expenses.reduce((s, e) => s + e.amount, 0);
+  const jpyRemaining   = jpyTotalBudget - jpyTotalSpent;
+  const jpyElapsedForRate = gyElapsedMonths > 0 ? gyElapsedMonths : 1;
+  const jpyBurnRate    = jpyTotalSpent / jpyElapsedForRate;
+  const jpyEstTotal    = jpyBurnRate * gyTotalMonths;
+  const jpyOnTrack     = jpyEstTotal <= jpyTotalBudget;
+  const price0050 = Number(signal.price0050) || 0;
+  const quarterHigh = Number(signal.quarterHigh) || 0;
+  const ma60 = Number(signal.ma60) || 0;
+  const maintRateInput = Number(signal.maintRateInput) || 0;
+  const pullbackPct = quarterHigh > 0 && price0050 > 0 ? ((quarterHigh - price0050) / quarterHigh) * 100 : 0;
+  const hasInput = price0050 > 0 && quarterHigh > 0 && ma60 > 0 && maintRateInput > 0;
+  const signalTier = !hasInput ? "none"
+    : (maintRateInput < 250 || pullbackPct >= 20) ? "red"
+    : (price0050 < ma60 || (maintRateInput >= 250 && maintRateInput < 350) || (pullbackPct >= 10 && pullbackPct < 20)) ? "yellow"
+    : "green";
+
+  return (
+    <div className="min-h-screen bg-slate-950" style={sans}>
+
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10">
+
+        {/* Header */}
+        <div className="mb-8">
+          <div className="text-[10px] tracking-[4px] text-slate-500 mb-2">FINANCIAL RISK CONTROL &middot; TPE &harr; KYOTO</div>
+          <h1 className="text-3xl sm:text-4xl font-black text-slate-100 leading-tight">
+            台日雙端<span className="text-amber-400">動態風控</span>儀表板
+          </h1>
+          <p className="text-sm text-slate-500 mt-2">大資金的真實水位 × 動態利息與配速平衡線 — 防止財富幻覺，保持絕對理性。</p>
+
+          {/* 環境偵測 banner */}
+          <div className={`flex items-center gap-2 mt-3 rounded-lg px-3 py-2 text-[11px] border ${isClaudeUI ? "bg-amber-500/10 border-amber-500/30 text-amber-300" : "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"}`}>
+            <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${isClaudeUI ? "bg-amber-400" : "bg-emerald-400"}`} />
+            {isClaudeUI
+              ? "Claude.ai 環境 — 資料存於 window.storage，更新 artifact 版本可能重置，建議定期匯出備份"
+              : "GitHub Pages / 本機環境 — 資料存於 localStorage，換版本不影響"}
+          </div>
+
+          {/* 匯出 / 匯入 */}
+          <div className="flex items-center gap-2 mt-2">
+            <button
+              onClick={exportAllData}
+              className="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-slate-300 text-[11px] hover:bg-slate-700 transition"
+            >
+              ↓ 匯出備份 JSON
+            </button>
+            <button
+              onClick={() => importRef.current && importRef.current.click()}
+              className="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-slate-300 text-[11px] hover:bg-slate-700 transition"
+            >
+              ↑ 匯入還原 JSON
+            </button>
+            <input
+              type="file" accept=".json" className="hidden"
+              ref={(el) => { importRef.current = el; }}
+              onChange={(e) => {
+                const file = e.target.files[0];
+                if (file) importAllData(file, () => window.location.reload());
+                e.target.value = "";
+              }}
+            />
+          </div>
+        </div>
+
+        {/* Snapshot strip */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-slate-700 rounded-2xl overflow-hidden mb-8 border border-slate-700">
+          <div className="bg-slate-900 p-4">
+            <Stat label="當月實質利息" value={`NT$${fmt(monthlyInterest)}`} accent="text-amber-400" size="text-xl" />
+          </div>
+          <div className="bg-slate-900 p-4">
+            <Stat label="省下的利息" value={`+${fmt(Math.max(0, interestSaved))}`} accent="text-emerald-400" size="text-xl" />
+          </div>
+          <div className="bg-slate-900 p-4">
+            <Stat label="日幣安全配速/月" value={`¥${fmt(safePace)}`} accent="text-sky-400" size="text-xl" />
+          </div>
+          <div className="bg-slate-900 p-4">
+            <Stat label="本月配速狀態" value={isSafe ? "科學" : "超速"} accent={isSafe ? "text-emerald-400" : "text-rose-500"} size="text-xl" />
+          </div>
+        </div>
+
+        {/* ── Overview: Gap Year 總預算監控 ── */}
+        <div className="mb-8">
+          <Panel
+            icon={<BarChart3 className="w-5 h-5 text-slate-300" />}
+            eyebrow="OVERVIEW — 隨時可看"
+            title="Gap Year 總預算監控"
+          >
+            {/* 總預算 */}
+            <div className="mb-6 pb-6 border-b border-slate-800">
+              <div className="grid grid-cols-2 gap-3 mb-4">
+                <Field label="總預算" suffix="TWD" value={gapYear.totalBudgetTWD} onChange={(v) => updateGapYear({ totalBudgetTWD: v })} />
+                <Field label="日幣換匯成本" suffix="TWD" value={gapYear.jpyCostTWD} onChange={(v) => updateGapYear({ jpyCostTWD: v })} />
+              </div>
+
+              <div className="space-y-2 mb-4">
+                {[
+                  { label: "日幣換匯成本",      value: jpyCostTWD,          accent: "text-slate-300" },
+                  { label: "台灣半年帳單",        value: twdTotalBudget,      accent: "text-slate-300" },
+                  { label: "累計利息（銀行實際）", value: totalPaidInterest,   accent: "text-amber-400" },
+                ].map(({ label, value, accent }) => (
+                  <div key={label} className="flex items-center justify-between">
+                    <span className="text-[11px] text-slate-500">{label}</span>
+                    <span className={`text-sm font-semibold ${accent}`} style={mono}>NT${fmt(value)}</span>
+                  </div>
+                ))}
+                <div className="h-px bg-slate-700 my-1" />
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] text-slate-400 font-medium">預計總支出</span>
+                  <span className="text-sm font-semibold text-slate-200" style={mono}>NT${fmt(totalProjected)}</span>
+                </div>
+              </div>
+
+              {/* 總預算進度條 */}
+              <div className="h-3 bg-slate-800 rounded-full overflow-hidden border border-slate-700 mb-2 flex">
+                <div className="h-full bg-slate-500"        style={{ width: `${totalBudgetTWD > 0 ? Math.min(100, (jpyCostTWD / totalBudgetTWD) * 100) : 0}%` }} />
+                <div className="h-full bg-violet-500/70"    style={{ width: `${totalBudgetTWD > 0 ? Math.min(100, (twdTotalBudget / totalBudgetTWD) * 100) : 0}%` }} />
+                <div className="h-full bg-amber-500/70"     style={{ width: `${totalBudgetTWD > 0 ? Math.min(100, (totalPaidInterest / totalBudgetTWD) * 100) : 0}%` }} />
+              </div>
+              <div className="flex items-center gap-4 text-[9px] text-slate-500 mb-4">
+                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-slate-500 inline-block" />換匯</span>
+                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-violet-500/70 inline-block" />帳單</span>
+                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-amber-500/70 inline-block" />利息</span>
+              </div>
+
+              <div className={`flex items-center justify-between rounded-lg px-4 py-3 border ${budgetRemaining >= 0 ? "bg-emerald-500/10 border-emerald-500/30" : "bg-rose-500/10 border-rose-500/30"}`}>
+                <div>
+                  <div className="text-[10px] tracking-[2px] text-slate-500">預計剩餘</div>
+                  <div className="text-[10px] text-slate-600 mt-0.5">總預算 − 換匯 − 帳單 − 估算利息</div>
+                </div>
+                <div className={`text-2xl font-bold ${budgetRemaining >= 0 ? "text-emerald-400" : "text-rose-500"}`} style={mono}>
+                  {budgetRemaining >= 0 ? "+" : ""}NT${fmt(budgetRemaining)}
+                </div>
+              </div>
+            </div>
+
+            {/* Gap Year 區間設定 + 進度條 */}
+            <div className="mb-6">
+              <div className="grid grid-cols-2 gap-3 mb-4">
+                <Field label="開始月份" type="month" value={gapYear.startMonth} onChange={(v) => updateGapYear({ startMonth: v })} />
+                <Field label="結束月份" type="month" value={gapYear.endMonth}   onChange={(v) => updateGapYear({ endMonth: v })} />
+              </div>
+              <div className="flex justify-between text-[10px] text-slate-500 mb-1.5">
+                <span>Gap Year 進度</span>
+                <span style={mono}>{gapYear.startMonth} → {gapYear.endMonth}　第 {gyElapsedMonths} / {gyTotalMonths} 個月　剩 {gyRemainingMonths} 個月</span>
+              </div>
+              <div className="h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+                <div className="h-full bg-gradient-to-r from-slate-400 to-slate-300 rounded-full transition-all" style={{ width: `${gyProgressPct}%` }} />
+              </div>
+            </div>
+
+            {/* 台幣 + 日幣並排 */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+
+              {/* TWD */}
+              <div className="bg-slate-800/60 border border-slate-700 rounded-xl p-4">
+                <div className="text-[10px] tracking-[2px] text-slate-500 mb-3">台灣端（TWD）</div>
+                <div className="space-y-2.5">
+                  <div className="flex justify-between items-center">
+                    <span className="text-[11px] text-slate-400">半年帳單總預算</span>
+                    <span className="text-sm font-semibold text-slate-200" style={mono}>NT${fmt(twdTotalBudget)}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-[11px] text-slate-400">已處理（有資金來源）</span>
+                    <span className="text-sm font-semibold text-amber-400" style={mono}>NT${fmt(twdCommitted)}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-[11px] text-slate-400">未處理月數</span>
+                    <span className="text-sm font-semibold text-slate-300" style={mono}>{twdMonthsLeft} 個月</span>
+                  </div>
+                  <div className="h-px bg-slate-700" />
+                  <div className="flex justify-between items-center">
+                    <span className="text-[11px] text-slate-400">尚待安排</span>
+                    <span className={`text-lg font-bold ${twdRemaining > 0 ? "text-slate-200" : "text-emerald-400"}`} style={mono}>NT${fmt(twdRemaining)}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-[11px] text-slate-400">月均帳單燒速</span>
+                    <span className="text-sm text-slate-400" style={mono}>NT${fmt(twdBurnRate)}</span>
+                  </div>
+                </div>
+                <div className="mt-3 h-1.5 bg-slate-700 rounded-full overflow-hidden">
+                  <div className="h-full bg-amber-400 rounded-full" style={{ width: `${twdTotalBudget > 0 ? Math.min(100, (twdCommitted / twdTotalBudget) * 100) : 0}%` }} />
+                </div>
+                <div className="text-[9px] text-slate-600 mt-1">{twdTotalBudget > 0 ? ((twdCommitted / twdTotalBudget) * 100).toFixed(0) : 0}% 已安排來源</div>
+              </div>
+
+              {/* JPY */}
+              <div className="bg-slate-800/60 border border-slate-700 rounded-xl p-4">
+                <div className="text-[10px] tracking-[2px] text-slate-500 mb-3">日本端（JPY）</div>
+                <div className="space-y-2.5">
+                  <div className="flex justify-between items-center">
+                    <span className="text-[11px] text-slate-400">生活費總預算</span>
+                    <span className="text-sm font-semibold text-slate-200" style={mono}>¥{fmt(jpyTotalBudget)}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-[11px] text-slate-400">累計已花（記帳總和）</span>
+                    <span className="text-sm font-semibold text-sky-400" style={mono}>¥{fmt(jpyTotalSpent)}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-[11px] text-slate-400">月均燒速（實際）</span>
+                    <span className="text-sm text-slate-400" style={mono}>¥{fmt(jpyBurnRate)}</span>
+                  </div>
+                  <div className="h-px bg-slate-700" />
+                  <div className="flex justify-between items-center">
+                    <span className="text-[11px] text-slate-400">剩餘可用</span>
+                    <span className={`text-lg font-bold ${jpyRemaining >= 0 ? "text-sky-400" : "text-rose-500"}`} style={mono}>¥{fmt(jpyRemaining)}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-[11px] text-slate-400">照此速度半年估計花</span>
+                    <span className={`text-sm font-semibold ${jpyOnTrack ? "text-emerald-400" : "text-amber-400"}`} style={mono}>¥{fmt(jpyEstTotal)}</span>
+                  </div>
+                </div>
+                <div className="mt-3 h-1.5 bg-slate-700 rounded-full overflow-hidden">
+                  <div className={`h-full rounded-full ${jpyOnTrack ? "bg-sky-400" : "bg-amber-400"}`} style={{ width: `${jpyTotalBudget > 0 ? Math.min(100, (jpyTotalSpent / jpyTotalBudget) * 100) : 0}%` }} />
+                </div>
+                <div className="text-[9px] text-slate-600 mt-1">{jpyTotalBudget > 0 ? ((jpyTotalSpent / jpyTotalBudget) * 100).toFixed(1) : 0}% 已使用</div>
+              </div>
+            </div>
+
+            {/* 綜合健康度 */}
+            <div className={`flex items-start gap-2 rounded-lg p-3 border ${jpyOnTrack && twdMonthsLeft <= gyRemainingMonths ? "bg-emerald-500/10 border-emerald-500/30" : "bg-amber-500/10 border-amber-500/30"}`}>
+              {jpyOnTrack && twdMonthsLeft <= gyRemainingMonths
+                ? <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                : <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />}
+              <p className={`text-xs leading-relaxed ${jpyOnTrack && twdMonthsLeft <= gyRemainingMonths ? "text-emerald-400" : "text-amber-400"}`}>
+                {jpyOnTrack && twdMonthsLeft <= gyRemainingMonths
+                  ? `整體預算健康。日幣照目前速度預計花 ¥${fmt(jpyEstTotal)}，低於總預算；台灣還有 ${twdMonthsLeft} 個月帳單待安排，時間充裕。`
+                  : `注意：${!jpyOnTrack ? `日幣照目前速度預計花 ¥${fmt(jpyEstTotal)}，超出總預算 ¥${fmt(jpyEstTotal - jpyTotalBudget)}；` : ""}${twdMonthsLeft > gyRemainingMonths ? `台灣有 ${twdMonthsLeft} 個月帳單未安排，但只剩 ${gyRemainingMonths} 個月。` : ""}`}
+              </p>
+            </div>
+          </Panel>
+        </div>
+
+        {/* ── Block 2: Kyoto Reservoir ── */}
+        <div className="mb-8">
+          <Panel
+            icon={<Droplets className="w-5 h-5 text-sky-400" />}
+            eyebrow="BLOCK 02 — 配速控制線"
+            title="日本京都剛性水庫"
+          >
+            <div className="mb-4">
+              <Field label="日幣總庫存" suffix="JPY" value={res.jpyStock} onChange={(v) => updateRes({ jpyStock: v })} />
+            </div>
+
+            <div className="mb-6">
+              <div className="text-[10px] tracking-[2px] text-slate-500 mb-2">剛性支出項目（學費、宿舍、手機費等，會被鎖死在水庫底層）</div>
+
+              <div className="space-y-1.5 mb-3">
+                {rigidItems.map((item) => (
+                  <div key={item.id} className="flex items-center gap-2 bg-slate-800/60 border border-slate-800 rounded-lg px-3 py-2">
+                    <input
+                      value={item.label}
+                      onChange={(e) => updateRigidItem(item.id, { label: e.target.value })}
+                      className="flex-1 bg-transparent text-sm text-slate-200 outline-none min-w-0"
+                      placeholder="項目名稱"
+                    />
+                    <input
+                      type="number"
+                      value={item.amount}
+                      onChange={(e) => updateRigidItem(item.id, { amount: e.target.value === "" ? "" : Number(e.target.value) })}
+                      className="w-28 bg-transparent text-sm text-right text-slate-200 outline-none shrink-0"
+                      style={mono}
+                    />
+                    <span className="text-[10px] text-slate-500 shrink-0">JPY</span>
+                    <button onClick={() => deleteRigidItem(item.id)} className="text-slate-600 hover:text-rose-400 transition shrink-0">
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+                {rigidItems.length === 0 && (
+                  <div className="text-[11px] text-slate-600">目前沒有剛性支出項目。</div>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <input
+                  value={newRigidItem.label}
+                  onChange={(e) => setNewRigidItem({ ...newRigidItem, label: e.target.value })}
+                  placeholder="新項目，例：手機費"
+                  className="flex-1 bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-sm text-slate-200 outline-none focus:ring-2 focus:ring-sky-500/50 placeholder-slate-500"
+                />
+                <input
+                  type="number"
+                  value={newRigidItem.amount}
+                  onChange={(e) => setNewRigidItem({ ...newRigidItem, amount: e.target.value })}
+                  placeholder="金額"
+                  className="w-24 bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-sm text-slate-100 outline-none focus:ring-2 focus:ring-sky-500/50 placeholder-slate-500"
+                  style={mono}
+                />
+                <button
+                  onClick={addRigidItem}
+                  className="w-9 h-9 rounded-lg bg-sky-500/10 border border-sky-500/40 text-sky-400 flex items-center justify-center hover:bg-sky-500/20 transition shrink-0"
+                >
+                  <Plus className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="text-right text-[11px] text-slate-500 mt-3">
+                剛性支出合計 <span className="text-slate-300 font-semibold" style={mono}>¥{fmt(lockedTotal)}</span>
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-6 mb-6">
+              {/* Reservoir gauge — signature element */}
+              <div className="flex flex-col items-center shrink-0">
+                <div className="relative w-16 h-64 bg-slate-800 rounded-xl border border-slate-700 overflow-hidden">
+                  {/* locked bedrock layer (sum of rigid items) */}
+                  <div
+                    className="absolute bottom-0 left-0 right-0 bg-slate-600"
+                    style={{ height: `${lockedPct}%` }}
+                  />
+                  {/* liquid layer (available living fund) */}
+                  <div
+                    className="absolute left-0 right-0 bg-gradient-to-t from-sky-600 to-sky-300"
+                    style={{ bottom: `${lockedPct}%`, height: `${liquidPct}%` }}
+                  >
+                    {/* month tick dividers */}
+                    {[1, 2, 3, 4, 5].map((i) => (
+                      <div key={i} className="absolute left-0 right-0 border-t border-sky-900/30" style={{ bottom: `${(i / 6) * 100}%` }} />
+                    ))}
+                  </div>
+                  {/* current drain marker within liquid zone */}
+                  <div
+                    className="absolute left-0 right-0 border-t-2"
+                    style={{
+                      bottom: `${lockedPct + Math.max(0, liquidPct - (drainPct / 100) * liquidPct)}%`,
+                      borderColor: isSafe ? "#34d399" : "#f43f5e",
+                    }}
+                  />
+                </div>
+                <div className="text-[9px] tracking-[2px] text-slate-500 mt-2">水位示意</div>
+              </div>
+
+              <div className="flex-1 grid grid-cols-2 gap-4 content-start">
+                <Stat label="真實可用生活費總額" value={`¥${fmt(availableLiving)}`} accent="text-sky-400" />
+                <Stat label="每月安全配速上限" value={`¥${fmt(safePace)}`} accent="text-sky-400" />
+                <Stat label="本月已記帳花費" value={`¥${fmt(monthSpend)}`} accent={isSafe ? "text-emerald-400" : "text-rose-500"} />
+                <Stat label="本月筆數" value={`${monthExpenses.length} 筆`} />
+              </div>
+            </div>
+
+            {/* 每日記帳 */}
+            <div className="border-t border-slate-800 pt-5 mb-5">
+              <div className="text-[10px] tracking-[2px] text-slate-500 mb-3">每日記帳 — 直接在這裡記，會自動加總成本月配速</div>
+              <div className="grid grid-cols-[auto_1fr_1fr_auto] gap-2 items-end mb-4">
+                <input
+                  type="date"
+                  value={newExpense.date}
+                  onChange={(e) => setNewExpense({ ...newExpense, date: e.target.value })}
+                  className="bg-slate-800 border border-slate-600 rounded-lg px-2 py-2 text-xs text-slate-200 outline-none focus:ring-2 focus:ring-sky-500/50"
+                  style={mono}
+                />
+                <input
+                  type="number"
+                  placeholder="金額 ¥"
+                  value={newExpense.amount}
+                  onChange={(e) => setNewExpense({ ...newExpense, amount: e.target.value })}
+                  className="bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-sm text-slate-100 outline-none focus:ring-2 focus:ring-sky-500/50 placeholder-slate-500"
+                  style={mono}
+                />
+                <input
+                  type="text"
+                  placeholder="備註，例：超市採買"
+                  value={newExpense.note}
+                  onChange={(e) => setNewExpense({ ...newExpense, note: e.target.value })}
+                  className="bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-sm text-slate-200 outline-none focus:ring-2 focus:ring-sky-500/50 placeholder-slate-500"
+                />
+                <button
+                  onClick={addExpense}
+                  className="w-9 h-9 rounded-lg bg-sky-500/10 border border-sky-500/40 text-sky-400 flex items-center justify-center hover:bg-sky-500/20 transition shrink-0"
+                >
+                  <Plus className="w-4 h-4" />
+                </button>
+              </div>
+
+              {monthExpenses.length > 0 ? (
+                <div className="space-y-1.5 max-h-56 overflow-y-auto">
+                  {[...monthExpenses].reverse().map((e) => (
+                    <div key={e.id} className="flex items-center justify-between bg-slate-800/60 border border-slate-800 rounded-lg px-3 py-2">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className="text-[11px] text-slate-500 shrink-0" style={mono}>{e.date.slice(5)}</span>
+                        <span className="text-sm text-slate-200 truncate">{e.note || "（無備註）"}</span>
+                      </div>
+                      <div className="flex items-center gap-3 shrink-0">
+                        <span className="text-sm font-semibold text-sky-400" style={mono}>¥{fmt(e.amount)}</span>
+                        <button onClick={() => deleteExpense(e.id)} className="text-slate-600 hover:text-rose-400 transition">
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-[11px] text-slate-600">本月還沒有記帳，從上面開始記第一筆吧。</div>
+              )}
+            </div>
+
+            <div className={`flex items-start gap-2 rounded-lg p-3 border ${isSafe ? "bg-emerald-500/10 border-emerald-500/30" : "bg-rose-500/10 border-rose-500/30"}`}>
+              {isSafe
+                ? <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                : <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />}
+              <p className={`text-xs leading-relaxed ${isSafe ? "text-emerald-400" : "text-rose-400"}`}>
+                {isSafe
+                  ? `進度完美，配速科學。本月還剩 ¥${fmt(remainingThisMonth)} 安全額度。`
+                  : `⚠️ 觸動理性風控防線！配速過快，超出 ¥${fmt(-remainingThisMonth)}，下個月請強制啟動自炊特訓模式回血！`}
+              </p>
+            </div>
+
+            {/* 旅遊預算 — 把沒花完的安全配速結算進來 */}
+            <div className="border-t border-slate-800 pt-5 mt-5">
+              <div className="flex items-center justify-between mb-3">
+                <div>
+                  <div className="text-[10px] tracking-[2px] text-slate-500 mb-1">旅遊預算（每月安全配速結餘累積）</div>
+                  <div className="text-2xl font-bold text-amber-300" style={mono}>¥{fmt(travelFund)}</div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <input
+                    value={travelAdjust}
+                    onChange={(e) => setTravelAdjust(e.target.value)}
+                    placeholder="手動調整"
+                    className="w-20 bg-slate-800 border border-slate-600 rounded-lg px-2 py-2 text-sm text-slate-100 outline-none focus:ring-2 focus:ring-amber-500/50"
+                    style={mono}
+                  />
+                  <button
+                    onClick={() => { const v = Number(travelAdjust) || 0; if (!v) return; adjustTravelFund(v); setTravelAdjust(""); }}
+                    className="w-9 h-9 rounded-lg bg-amber-500/10 border border-amber-500/40 text-amber-300 flex items-center justify-center hover:bg-amber-500/20 transition shrink-0"
+                  >
+                    <Plus className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={undoTravelFund}
+                    disabled={!res.travelLastAction}
+                    title="復原上一筆"
+                    className={`px-2 h-9 rounded-lg text-[10px] tracking-wide whitespace-nowrap transition shrink-0 ${
+                      res.travelLastAction
+                        ? "bg-slate-700/60 border border-slate-600 text-slate-300 hover:bg-slate-700"
+                        : "bg-slate-800/40 border border-slate-800 text-slate-600 cursor-not-allowed"
+                    }`}
+                  >
+                    復原上一筆
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between bg-slate-800/60 border border-slate-700 rounded-lg px-4 py-3">
+                <div>
+                  <div className="text-[11px] text-slate-400">本月沒花完的安全配速</div>
+                  <div className="text-[10px] text-slate-600 mt-0.5">每月安全配速上限 − 本月已記帳花費，月底結算一次</div>
+                </div>
+                <div className="flex items-center gap-3 shrink-0">
+                  <span className="text-lg font-bold text-amber-300" style={mono}>+¥{fmt(monthSurplus)}</span>
+                  <button
+                    onClick={() => addMonthSurplusToTravel(monthSurplus)}
+                    disabled={travelSettledThisMonth || monthSurplus <= 0}
+                    className={`px-3 py-2 rounded-lg text-xs tracking-wide whitespace-nowrap transition ${
+                      travelSettledThisMonth || monthSurplus <= 0
+                        ? "bg-slate-700/50 text-slate-500 cursor-not-allowed"
+                        : "bg-amber-500/10 border border-amber-500/40 text-amber-300 hover:bg-amber-500/20"
+                    }`}
+                  >
+                    {travelSettledThisMonth ? "✓ 本月已結算" : "加入旅遊預算"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </Panel>
+        </div>
+        {/* ── Block 3: TW Bills Defense Wall ── */}
+        <div className="mb-8">
+          <Panel
+            icon={<CalendarRange className="w-5 h-5 text-violet-400" />}
+            eyebrow="BLOCK 03 — 動態混搭流"
+            title="台灣大後方死帳單防禦牆"
+          >
+            <div className="flex items-center gap-2 mb-4">
+              <input
+                type="number"
+                placeholder="一次套用到全部月份，例：102000"
+                value={bulkAmount}
+                onChange={(e) => setBulkAmount(e.target.value)}
+                className="flex-1 bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-sm text-slate-100 outline-none focus:ring-2 focus:ring-violet-500/40 placeholder-slate-500"
+                style={mono}
+              />
+              <button
+                onClick={applyBulkAmount}
+                className="px-3 py-2 rounded-lg bg-violet-500/10 border border-violet-500/40 text-violet-300 text-xs tracking-wide whitespace-nowrap hover:bg-violet-500/20 transition"
+              >
+                套用到全部
+              </button>
+            </div>
+
+            <div className="overflow-x-auto -mx-1">
+              <table className="w-full text-sm min-w-[480px]">
+                <thead>
+                  <tr className="text-[10px] tracking-[2px] text-slate-500 border-b border-slate-700">
+                    <th className="text-left py-2 px-1 font-medium">月份</th>
+                    <th className="text-right py-2 px-1 font-medium">剛性扣款</th>
+                    <th className="text-left py-2 px-1 font-medium">資金來源</th>
+                    <th className="text-left py-2 px-1 font-medium">大盤位階 / 備註</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {bills.map((row, i) => (
+                    <tr key={row.month} className="border-b border-slate-800">
+                      <td className="py-3 px-1 text-slate-300 font-semibold whitespace-nowrap" style={mono}>{row.month}</td>
+                      <td className="py-3 px-1 text-right">
+                        <div className="flex items-center justify-end gap-1">
+                          <span className="text-slate-500 text-xs">NT$</span>
+                          <input
+                            type="number"
+                            value={row.amount}
+                            onChange={(e) => updateBill(i, { amount: e.target.value === "" ? "" : Number(e.target.value) })}
+                            className="w-24 bg-slate-800 border border-slate-600 rounded-md px-2 py-1.5 text-xs text-slate-100 text-right outline-none focus:ring-2 focus:ring-violet-500/40"
+                            style={mono}
+                          />
+                        </div>
+                      </td>
+                      <td className="py-3 px-1">
+                        <select
+                          value={row.source}
+                          onChange={(e) => updateBill(i, { source: e.target.value })}
+                          className={`bg-slate-800 border border-slate-600 rounded-md px-2 py-1.5 text-xs outline-none ${SOURCE_COLOR[row.source]}`}
+                        >
+                          {SOURCE_OPTIONS.map((opt) => (
+                            <option key={opt} value={opt}>{opt || "請選擇"}</option>
+                          ))}
+                        </select>
+                      </td>
+                      <td className="py-3 px-1">
+                        <input
+                          value={row.note}
+                          onChange={(e) => updateBill(i, { note: e.target.value })}
+                          placeholder="例：大盤高點，停利出場"
+                          className="w-full bg-slate-800 border border-slate-600 rounded-md px-2 py-1.5 text-xs text-slate-200 outline-none focus:ring-2 focus:ring-violet-500/40 placeholder-slate-500"
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="text-right text-[11px] text-slate-500 mt-3">
+              半年扣款總額 <span className="text-violet-300 font-semibold" style={mono}>NT${fmt(billsTotal)}</span>
+            </div>
+
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
+              <div className="bg-slate-800 border border-slate-700 rounded-xl p-3">
+                <Stat label="薪水現鈔" value={`${salaryCount} 次`} accent="text-emerald-400" size="text-lg" />
+              </div>
+              <div className="bg-slate-800 border border-slate-700 rounded-xl p-3">
+                <Stat label="動用質押" value={`${pledgeCount} 次`} accent="text-amber-400" size="text-lg" />
+              </div>
+              <div className="bg-slate-800 border border-slate-700 rounded-xl p-3">
+                <Stat label="賣股變現" value={`${sellCount} 次`} accent="text-sky-400" size="text-lg" />
+              </div>
+              <div className="bg-slate-800 border border-slate-700 rounded-xl p-3">
+                <Stat label="綜合混搭" value={`${mixCount} 次`} accent="text-violet-400" size="text-lg" />
+              </div>
+            </div>
+          </Panel>
+        </div>
+        {/* ── Block 4: Signal & SOP ── */}
+        <div className="mb-8">
+          <Panel
+            icon={<TrendingUp className="w-5 h-5 text-violet-400" />}
+            eyebrow="BLOCK 04 — 每月最後一天更新"
+            title="台股大盤燈號與行動 SOP"
+          >
+            {/* 四輸入框 */}
+            <div className="grid grid-cols-2 gap-3 mb-3">
+              <Field label="0050 最新收盤價" suffix="TWD" value={signal.price0050} onChange={(v) => updateSignal({ price0050: v })} />
+              <Field label="0050 當季最高點" suffix="TWD" value={signal.quarterHigh} onChange={(v) => updateSignal({ quarterHigh: v })} />
+              <Field label="0050 季線（60MA）" suffix="TWD" value={signal.ma60} onChange={(v) => updateSignal({ ma60: v })} />
+              <Field label="國泰即時維持率" suffix="%" value={signal.maintRateInput} onChange={(v) => updateSignal({ maintRateInput: v })} />
+            </div>
+
+            {/* 回檔百分比自動計算 */}
+            {hasInput && (
+              <div className="flex items-center justify-between bg-slate-800/60 border border-slate-700 rounded-lg px-4 py-2.5 mb-5">
+                <div className="text-[11px] text-slate-400">從當季最高點回檔</div>
+                <div className={`text-xl font-bold ${pullbackPct < 10 ? "text-emerald-400" : pullbackPct < 20 ? "text-amber-400" : "text-rose-500"}`} style={mono}>
+                  -{pullbackPct.toFixed(1)}%
+                </div>
+              </div>
+            )}
+
+            {/* 燈號列 */}
+            <div className="grid grid-cols-3 gap-3 mb-6">
+              {[
+                {
+                  label: "🟢 綠燈", sub: "上升期",
+                  cond: "收盤 ≥ 60MA 且 維持率 ≥ 350% 且 回檔 < 10%",
+                  active: signalTier === "green",
+                  bg: "bg-emerald-500/10 border-emerald-500/40", text: "text-emerald-400",
+                },
+                {
+                  label: "🟡 黃燈", sub: "減震警戒",
+                  cond: "收盤 < 60MA 或 維持率 250–349% 或 回檔 10–19.9%",
+                  active: signalTier === "yellow",
+                  bg: "bg-amber-500/10 border-amber-500/40", text: "text-amber-400",
+                },
+                {
+                  label: "🔴 紅燈", sub: "全面防空洞",
+                  cond: "維持率 < 250% 或 回檔 ≥ 20%",
+                  active: signalTier === "red",
+                  bg: "bg-rose-500/10 border-rose-500/40", text: "text-rose-400",
+                },
+              ].map(({ label, sub, cond, active, bg, text }) => (
+                <div key={label} className={`rounded-xl border p-3 transition ${active ? bg : "bg-slate-800/40 border-slate-700 opacity-40"}`}>
+                  <div className={`text-sm font-bold mb-0.5 ${active ? text : "text-slate-400"}`} style={sans}>{label}</div>
+                  <div className={`text-[11px] font-semibold ${active ? text : "text-slate-500"}`} style={sans}>{sub}</div>
+                  <div className="text-[9px] text-slate-500 mt-1 leading-relaxed">{cond}</div>
+                </div>
+              ))}
+            </div>
+
+            {/* SOP 行動指令 */}
+            {!hasInput ? (
+              <div className="rounded-xl bg-slate-800/40 border border-slate-700 p-5 text-center text-slate-500 text-sm">
+                填入上方四個數值後，自動顯示下月行動 SOP
+              </div>
+            ) : (
+              <div className={`rounded-xl border p-5 ${
+                signalTier === "green"  ? "bg-emerald-500/10 border-emerald-500/30" :
+                signalTier === "yellow" ? "bg-amber-500/10 border-amber-500/30" :
+                                          "bg-rose-500/10 border-rose-500/30"
+              }`}>
+                <div className={`text-[10px] tracking-[2px] mb-3 ${
+                  signalTier === "green" ? "text-emerald-500" : signalTier === "yellow" ? "text-amber-500" : "text-rose-500"
+                }`} style={sans}>經理人下月行動指令</div>
+
+                {signalTier === "green" && (
+                  <>
+                    <div className="text-emerald-400 text-base font-bold mb-3" style={sans}>全質押防守流</div>
+                    <p className="text-slate-200 text-sm leading-relaxed" style={sans}>
+                      目前大盤處於上升期，且回檔在 10% 以內健康洗盤區。台灣死帳單 10.2 萬，請於下月 9 號前點開國泰 App，<strong>100% 全額動態借出 102,000 元台幣</strong>灌入交割戶。台積電、美股一股都不准動，讓主力部隊繼續留在市場享受大牛市複利！
+                    </p>
+                  </>
+                )}
+                {signalTier === "yellow" && (
+                  <>
+                    <div className="text-amber-400 text-base font-bold mb-3" style={sans}>動態混搭減震流</div>
+                    <p className="text-slate-200 text-sm leading-relaxed" style={sans}>
+                      市場已從高點回檔超過 10%（或跌破季線）進入減震警戒！為避免焦慮與盲目增加負債，下個月台灣死帳單 10.2 萬啟動 50% 混血防禦：請於本週主動停利 / 賣出價值 <strong>51,000 元台幣</strong>的台積電或美股變現；其餘 <strong>51,000 元台幣</strong>點開國泰 App 借質押。兩軍各出五萬，對沖風險，守護大後方平穩！
+                    </p>
+                  </>
+                )}
+                {signalTier === "red" && (
+                  <>
+                    <div className="text-rose-400 text-base font-bold mb-3" style={sans}>全面防空洞模式</div>
+                    <p className="text-slate-200 text-sm leading-relaxed" style={sans}>
+                      大盤已從高點暴跌超過 20%（或維持率告急）！<strong>禁止借入任何新質押！</strong>下個月台灣死帳單 10.2 萬，100% 透過賣股現鈔買單。請立刻評估將台積電與美股全面清盤變現，將現鈔鎖死在大後方，甚至拿現鈔原地清償質押負債，優先確保核心 0050 護城河生存！
+                    </p>
+                  </>
+                )}
+              </div>
+            )}
+
+            {/* 剛性背景備忘 */}
+            <div className="mt-5 rounded-xl bg-slate-800/40 border border-slate-700 p-4 space-y-2">
+              <div className="text-[10px] tracking-[2px] text-slate-500 mb-2">剛性背景參數備忘</div>
+              {[
+                "台灣每月剛性死帳單：102,000 元台幣（信貸 30,454 元、房租、三人健保與剛性保費）",
+                "日本外幣水庫：166 萬日幣已於 0.1986 神基期鎖死封箱",
+                "核心後勤：共立宿舍已包早晚餐，在京都專注 Zone 2 體能特訓與日文刻意練習",
+              ].map((note) => (
+                <div key={note} className="flex items-start gap-2">
+                  <div className="w-1 h-1 rounded-full bg-slate-600 mt-1.5 shrink-0" />
+                  <p className="text-[11px] text-slate-500 leading-relaxed">{note}</p>
+                </div>
+              ))}
+            </div>
+          </Panel>
+        </div>
+        {/* ── Block 1: TW Debt & Interest ── */}
+        <div className="mb-8">
+          <Panel
+            icon={<Landmark className="w-5 h-5 text-amber-400" />}
+            eyebrow="BLOCK 01 — 理性煞車皮"
+            title="台灣大後方負債與利息體檢"
+          >
+            <div className="grid grid-cols-2 gap-4 mb-4">
+              <Field label="已借款金額" suffix="TWD" value={debt.principal} onChange={(v) => updateDebt({ principal: v })} />
+              <Field label="目前質押年利率" suffix="%" step="0.01" value={debt.rate} onChange={(v) => updateDebt({ rate: v })} />
+            </div>
+            <div className="grid grid-cols-2 gap-4 mb-6">
+              <Field label="目前核可額度" suffix="TWD" value={credit.approvedLimit} onChange={(v) => updateCredit({ approvedLimit: v })} />
+              <Field label="契約到期日" type="date" value={debt.contractExpiry} onChange={(v) => updateDebt({ contractExpiry: v })} />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4 mb-6 pb-6 border-b border-slate-800">
+              <Stat label="當月實質利息支出" value={`NT$${fmt(monthlyInterest)}`} accent="text-amber-400" />
+              <Stat label="每日利息成本" value={`NT$${fmt(dailyInterest, 1)}`} accent="text-amber-400" />
+            </div>
+
+            <div className="mb-4 pb-4 border-b border-slate-800">
+              <div className="grid grid-cols-2 gap-4 mb-4">
+                <div>
+                  <div className="text-[10px] tracking-[2px] text-slate-500 mb-1">累計利息（對應銀行 App 同名欄位）</div>
+                  <div className="flex items-center bg-slate-800 border border-slate-600 rounded-lg overflow-hidden focus-within:ring-2 focus-within:ring-sky-500/50">
+                    <input
+                      type="number"
+                      value={debt.paidInterest || ""}
+                      onChange={(e) => updateDebt({ paidInterest: Number(e.target.value) || 0 })}
+                      className="w-full bg-transparent px-3 py-2.5 text-slate-100 outline-none"
+                      style={mono}
+                    />
+                    <span className="px-3 text-xs text-slate-500 shrink-0" style={sans}>TWD</span>
+                  </div>
+                  <div className="text-[10px] text-slate-600 mt-1.5">借還款查詢 → 累計利息，隨時抄過來</div>
+                </div>
+                <div>
+                  <div className="text-[10px] tracking-[2px] text-slate-500 mb-3">省下的利息</div>
+                  <div className={`text-2xl font-bold ${interestSaved >= 0 ? "text-emerald-400" : "text-rose-400"}`} style={mono}>
+                    {interestSaved >= 0 ? "+" : ""}{fmt(interestSaved)}
+                  </div>
+                  <div className="text-[10px] text-slate-600 mt-1">假設借滿 − 實際累計利息</div>
+                </div>
+              </div>
+
+              <div className="bg-slate-800/60 border border-slate-700 rounded-lg px-4 py-3">
+                <div className="text-[10px] tracking-[2px] text-slate-500 mb-3">假設從起始日就借滿，今天累計利息</div>
+                <div className="grid grid-cols-2 gap-3 mb-3">
+                  <Field label="假設借滿本金" suffix="TWD" value={debt.hypotheticalPrincipal} onChange={(v) => updateDebt({ hypotheticalPrincipal: v })} />
+                  <Field label="借款起始日" type="date" value={debt.loanStartDate} onChange={(v) => updateDebt({ loanStartDate: v })} />
+                </div>
+                <div className="flex items-center justify-between">
+                  <div className="text-[10px] text-slate-500">起始日至今 <span className="text-slate-300" style={mono}>{daysSinceStart}</span> 天</div>
+                  <div className="text-xl font-bold text-slate-300" style={mono}>NT${fmt(hypotheticalInterest)}</div>
+                </div>
+              </div>
+            </div>
+
+            <div className="mb-3">
+              <div className="flex justify-between text-[10px] tracking-[2px] text-slate-500 mb-2">
+                <span>已借款金額（已動用）</span>
+                <span>剩餘可用額度</span>
+              </div>
+              <div className="h-3 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+                <div className="h-full bg-gradient-to-r from-amber-500 to-amber-400" style={{ width: `${usedPct}%` }} />
+              </div>
+              <div className="flex justify-between mt-2">
+                <span className="text-sm font-semibold text-amber-400" style={mono}>NT${fmt(principal)}</span>
+                <span className={`text-sm font-semibold ${remainingLine >= 0 ? "text-slate-300" : "text-rose-500"}`} style={mono}>
+                  {remainingLine >= 0 ? `NT$${fmt(remainingLine)}` : `超用 NT$${fmt(-remainingLine)}`}
+                </span>
+              </div>
+            </div>
+
+            <div className="border-t border-slate-800 pt-5 mb-5">
+              <div className="flex items-center justify-between mb-4">
+                <div className="text-[10px] tracking-[2px] text-slate-500">擔保品維持率</div>
+                <div className={`text-3xl font-bold ${maintColor}`} style={mono}>{fmt(maintRatio, 1)}%</div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 mb-3">
+                <Field label="擔保品總市值" suffix="TWD" value={debt.collateral} onChange={(v) => updateDebt({ collateral: v })} />
+                <Field label="質借成數" suffix="%" value={debt.loanRatio} onChange={(v) => updateDebt({ loanRatio: v })} />
+              </div>
+              <div className="grid grid-cols-2 gap-3 mb-4">
+                <Field label="警示線（自訂）" suffix="%" value={debt.warnRatio} onChange={(v) => updateDebt({ warnRatio: v })} />
+                <Field label="斷頭線（自訂）" suffix="%" value={debt.callRatio} onChange={(v) => updateDebt({ callRatio: v })} />
+              </div>
+              <div className="text-[10px] text-slate-600 mb-4">警示線／斷頭線銀行 App 不會直接顯示，這是你自己設的提醒門檻，可依券商合約條款調整。</div>
+
+              {/* 三色風險條 */}
+              <div className="relative h-3 rounded-full overflow-hidden border border-slate-700 mb-2">
+                <div className="absolute inset-y-0 left-0 bg-rose-500/70" style={{ width: `${pctOnScale(callRatio)}%` }} />
+                <div className="absolute inset-y-0 bg-amber-500/70" style={{ left: `${pctOnScale(callRatio)}%`, width: `${pctOnScale(warnRatio) - pctOnScale(callRatio)}%` }} />
+                <div className="absolute inset-y-0 bg-emerald-500/70" style={{ left: `${pctOnScale(warnRatio)}%`, width: `${100 - pctOnScale(warnRatio)}%` }} />
+                <div
+                  className="absolute w-0.5 bg-slate-100"
+                  style={{ left: `${pctOnScale(maintRatio)}%`, top: "-3px", bottom: "-3px" }}
+                />
+              </div>
+              <div className="flex justify-between text-[9px] text-slate-500 mb-4" style={mono}>
+                <span>0%</span>
+                <span>斷頭 {fmt(callRatio)}%</span>
+                <span>警示 {fmt(warnRatio)}%</span>
+                <span>{fmt(maintScaleMax)}%</span>
+              </div>
+
+              <div className="bg-slate-800/60 border border-slate-700 rounded-lg px-4 py-3 mb-4 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] text-slate-400">擔保品可借金額（總市值 × 質借成數）</span>
+                  <span className="text-sm font-semibold text-slate-200" style={mono}>NT${fmt(loanableAmount)}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] text-slate-400">已借款金額</span>
+                  <span className="text-sm font-semibold text-slate-200" style={mono}>NT${fmt(principal)}</span>
+                </div>
+                <div className="h-px bg-slate-700" />
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] text-slate-400 font-medium">尚可借款金額</span>
+                  <span className={`text-xl font-bold ${remainingBorrowable >= 0 ? "text-sky-400" : "text-rose-500"}`} style={mono}>
+                    {remainingBorrowable >= 0 ? `NT$${fmt(remainingBorrowable)}` : `超借 NT$${fmt(-remainingBorrowable)}`}
+                  </span>
+                </div>
+              </div>
+
+              <div className={`flex items-start gap-2 rounded-lg p-3 border ${
+                maintTier === "danger" ? "bg-rose-500/10 border-rose-500/30"
+                : maintTier === "caution" ? "bg-amber-500/10 border-amber-500/30"
+                : "bg-emerald-500/10 border-emerald-500/30"
+              }`}>
+                {maintTier === "safe"
+                  ? <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                  : <AlertTriangle className={`w-4 h-4 shrink-0 mt-0.5 ${maintTier === "danger" ? "text-rose-400" : "text-amber-400"}`} />}
+                <p className={`text-xs leading-relaxed ${
+                  maintTier === "danger" ? "text-rose-400" : maintTier === "caution" ? "text-amber-400" : "text-emerald-400"
+                }`}>
+                  {maintTier === "danger" && "⚠️ 已跌破斷頭線！立即補繳保證金或減碼質押品，避免被強制處分。"}
+                  {maintTier === "caution" && "🟡 已接近警示線，建議備好現金或減碼，留意大盤波動。"}
+                  {maintTier === "safe" && "維持率健康，安全緩衝充足，可持續觀察大盤走勢。"}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-2 bg-rose-500/10 border border-rose-500/30 rounded-lg p-3 mt-4">
+              <ShieldAlert className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+              <p className="text-xs text-rose-400 leading-relaxed">
+                此為 {fmt(rate, 2)}% 高利防空洞，非必要不動用，勿當作自有資產！
+              </p>
+            </div>
+          </Panel>
+        </div>
+
+        <div className="text-center text-[10px] tracking-[1px] text-slate-600 flex items-center justify-center gap-1.5 pt-2">
+          <Waves className="w-3 h-3" />
+          僅供個人現金流配速追蹤使用，數據基於您輸入的固定參數計算，非投資或信貸建議。
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
